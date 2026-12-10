@@ -91,27 +91,24 @@ class PelaksanaanPekerjaanRules
             && $hasFotoSesudah;
     }
 
-    public function allAssignmentsCompleted(
-        array $statuses
-    ): bool {
-        $activeAssignments = array_filter(
-            $statuses,
-            fn ($status) => !in_array($status, [
-                self::DITOLAK,
-                self::DIBATALKAN,
-            ], true)
-        );
+    public function allAssignmentsCompleted(array $statuses): bool
+    {
+    // Abaikan penugasan yang ditolak atau dibatalkan.
+    $activeStatuses = array_filter(
+        $statuses,
+        fn ($status) => !in_array(
+            $status,
+            [self::DITOLAK, self::DIBATALKAN],
+            true
+        )
+    );
 
-        if (count($activeAssignments) === 0) {
-            return false;
-        }
-
-        foreach ($activeAssignments as $status) {
-            if ($status !== self::SELESAI) {
-                return false;
-            }
-        }
-
-        return true;
+    // Harus ada minimal satu penugasan aktif,
+    // dan semuanya harus sudah selesai.
+    return count($activeStatuses) > 0
+        && count(array_filter(
+            $activeStatuses,
+            fn ($status) => $status !== self::SELESAI
+        )) === 0;
     }
 }

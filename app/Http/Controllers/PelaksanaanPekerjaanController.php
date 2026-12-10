@@ -61,7 +61,7 @@ class PelaksanaanPekerjaanController extends Controller
             $pekerjaan->id
         )->get();
 
-        $dpLunas = $this->dpLunas($pemesanan->id);
+        $pembayaranLunas = $this->pembayaranLunas($pemesanan->id);
 
         $rules = $this->rules;
 
@@ -70,7 +70,7 @@ class PelaksanaanPekerjaanController extends Controller
             'pemesanan',
             'pekerjaan',
             'dokumen',
-            'dpLunas',
+            'pembayaranLunas',
             'rules'
         ));
     }
@@ -97,7 +97,7 @@ class PelaksanaanPekerjaanController extends Controller
                     $this->rules->canRespond(
                         $tugas->status_penugasan,
                         $pesanan->status_pemesanan,
-                        $this->dpLunas($pesanan->id)
+                        $this->pembayaranLunas($pesanan->id)
                     ) &&
                     $pekerjaan->status_pekerjaan ===
                         Rules::MENUNGGU_PENGERJAAN,
@@ -137,7 +137,7 @@ class PelaksanaanPekerjaanController extends Controller
                         $tugas->status_penugasan,
                         $pekerjaan->status_pekerjaan,
                         $pesanan->status_pemesanan,
-                        $this->dpLunas($pesanan->id)
+                        $this->pembayaranLunas($pesanan->id)
                     ),
                     'Pekerjaan belum dapat dimulai.'
                 );
@@ -224,7 +224,7 @@ class PelaksanaanPekerjaanController extends Controller
                 function ($tugas, $pesanan, $pekerjaan)
                     use ($request, $data, $finish, &$path) {
 
-                    $dpLunas = $this->dpLunas($pesanan->id);
+                    $pembayaranLunas = $this->pembayaranLunas($pesanan->id);
 
                     $hasFotoSebelum = DokumentasiPekerjaan::where(
                         'pekerjaan_id',
@@ -241,7 +241,7 @@ class PelaksanaanPekerjaanController extends Controller
                                 $tugas->status_penugasan,
                                 $pekerjaan->status_pekerjaan,
                                 $pesanan->status_pemesanan,
-                                $dpLunas,
+                                $pembayaranLunas,
                                 $hasFotoSebelum,
                                 true
                             ),
@@ -255,7 +255,7 @@ class PelaksanaanPekerjaanController extends Controller
                                 $tugas->status_penugasan,
                                 $pekerjaan->status_pekerjaan,
                                 $pesanan->status_pemesanan,
-                                $dpLunas,
+                                $pembayaranLunas,
                                 true
                             ),
                             'Pekerjaan belum dapat dimulai.'
@@ -316,10 +316,9 @@ class PelaksanaanPekerjaanController extends Controller
                         ->all();
 
                     if ($this->rules->allAssignmentsCompleted($statuses)) {
-
                         $this->changeOrderStatus(
                             $pesanan,
-                            Rules::MENUNGGU_PELUNASAN,
+                            Rules::SELESAI,
                             $request->user()->id,
                             'Seluruh penugasan aktif telah selesai.'
                         );
@@ -379,23 +378,12 @@ class PelaksanaanPekerjaanController extends Controller
         );
     }
 
-    // Mendapatkan profil petugas aktif.
+    // Mendapatkan ID user petugas yang sedang login.
     private function getPetugasId(Request $request): int
     {
         Gate::authorize('perform-service');
 
-        $petugasId = DB::table('petugas')
-            ->where('user_id', $request->user()->id)
-            ->where('is_active', true)
-            ->value('id');
-
-        abort_unless(
-            $petugasId,
-            403,
-            'Profil petugas tidak ditemukan atau tidak aktif.'
-        );
-
-        return (int) $petugasId;
+        return (int) $request->user()->id;
     }
 
     // Memastikan penugasan milik petugas yang login.
@@ -413,12 +401,10 @@ class PelaksanaanPekerjaanController extends Controller
         return $tugas;
     }
 
-    // Memeriksa pembayaran DP.
-    private function dpLunas(int $pemesananId): bool
+    private function pembayaranLunas(int $pemesananId): bool
     {
         return DB::table('pembayaran')
             ->where('pemesanan_id', $pemesananId)
-            ->where('jenis_pembayaran', 'DP')
             ->where('status_pembayaran', Rules::LUNAS)
             ->exists();
     }

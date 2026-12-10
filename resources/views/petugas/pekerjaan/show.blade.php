@@ -12,21 +12,21 @@
     $canRespond = $rules->canRespond(
         $tugas->status_penugasan,
         $pemesanan->status_pemesanan,
-        $dpLunas
+        $pembayaranLunas
     ) && $pekerjaan->status_pekerjaan === 'Menunggu Pengerjaan';
 
     $canDepart = $rules->canDepart(
         $tugas->status_penugasan,
         $pekerjaan->status_pekerjaan,
         $pemesanan->status_pemesanan,
-        $dpLunas
+        $pembayaranLunas
     );
 
     $canStart = $rules->canStart(
         $tugas->status_penugasan,
         $pekerjaan->status_pekerjaan,
         $pemesanan->status_pemesanan,
-        $dpLunas,
+        $pembayaranLunas,
         true
     );
 
@@ -34,7 +34,7 @@
         $tugas->status_penugasan,
         $pekerjaan->status_pekerjaan,
         $pemesanan->status_pemesanan,
-        $dpLunas,
+        $pembayaranLunas,
         $hasFotoSebelum,
         true
     );
@@ -123,9 +123,9 @@
                     </tr>
 
                     <tr>
-                        <th>Pembayaran DP</th>
+                        <th>Pembayaran</th>
                         <td>
-                            @if ($dpLunas)
+                            @if ($pembayaranLunas)
 
                                 <span class="badge bg-success">
                                     Lunas
@@ -590,10 +590,10 @@
                         Penugasan telah dibatalkan.
                     </div>
 
-                @elseif (!$dpLunas)
+                @elseif (!$pembayaranLunas)
 
                     <div class="alert alert-danger mb-0">
-                        Pembayaran DP belum terverifikasi.
+                        Pembayaran belum terverifikasi.
                         Pekerjaan belum dapat dilaksanakan.
                     </div>
 

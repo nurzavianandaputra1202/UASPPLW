@@ -92,7 +92,7 @@
                                     <a href="{{ route('roles.edit', $role) }}"
                                        class="btn btn-warning btn-sm">
                                         <i class="bi bi-pencil-square"></i>
-                                        Edit
+                                        Ubah
                                     </a>
 
                                     @unless ($role->isCore())

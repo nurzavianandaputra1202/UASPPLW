@@ -75,41 +75,46 @@
                 'Penugasan Saya',
                 'Lihat dan respons penugasan dari admin.',
                 'bi-clipboard-check',
-                'primary'
+                'primary',
+                'petugas.pekerjaan.index'
             ],
             [
                 'Jadwal Kerja',
                 'Lihat tanggal dan jam pengerjaan.',
                 'bi-calendar-event',
-                'info'
+                'info',
+                null
             ],
             [
                 'Pelaksanaan Pekerjaan',
                 'Perbarui progres dan dokumentasi pekerjaan.',
                 'bi-tools',
-                'warning'
+                'warning',
+                'petugas.pekerjaan.index'
             ],
             [
                 'Riwayat Pekerjaan',
                 'Lihat seluruh riwayat pekerjaan kamu.',
                 'bi-clock-history',
-                'success'
+                'success',
+                null
             ],
             [
                 'Profil Akun',
                 'Lihat informasi akun dan profil petugas.',
                 'bi-person-circle',
-                'secondary'
+                'secondary',
+                null
             ],
         ];
     @endphp
 
-    @foreach ($menus as [$label, $description, $icon, $color])
+    @foreach ($menus as [$label, $description, $icon, $color, $routeName])
 
         <div class="col-md-6 col-lg-4">
 
-            <div class="card dashboard-card">
-                <div class="card-body p-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body p-4 d-flex flex-column">
 
                     <div class="dashboard-icon
                                 bg-{{ $color }}-subtle
@@ -125,9 +130,19 @@
                         {{ $description }}
                     </p>
 
-                    <span class="badge bg-light text-secondary border">
-                        Belum terintegrasi
-                    </span>
+                    <div class="mt-auto">
+                        @if ($routeName && Route::has($routeName))
+                            <a href="{{ route($routeName) }}"
+                               class="btn btn-sm btn-{{ $color }}">
+                                Buka Menu
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        @else
+                            <span class="badge bg-light text-secondary border">
+                                Belum terintegrasi
+                            </span>
+                        @endif
+                    </div>
 
                 </div>
             </div>

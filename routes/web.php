@@ -13,6 +13,7 @@ use App\Http\Controllers\VerifikasiPemesananController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\VerifikasiPembayaranController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PenugasanController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -280,3 +281,30 @@ Route::middleware([
         ->parameters(['users' => 'user'])
         ->except(['show']);
 });
+
+// T6 - Penugasan Petugas oleh Admin
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('admin/penugasan')
+    ->name('admin.penugasan.')
+    ->group(function () {
+
+        Route::get('/', [
+            PenugasanController::class,
+            'index'
+        ])->name('index');
+
+        Route::get('/{pemesanan}', [
+            PenugasanController::class,
+            'show'
+        ])->whereNumber('pemesanan')
+            ->name('show');
+
+        Route::post('/{pemesanan}', [
+            PenugasanController::class,
+            'store'
+        ])->whereNumber('pemesanan')
+            ->name('store');
+
+    });

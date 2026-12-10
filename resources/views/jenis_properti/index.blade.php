@@ -42,14 +42,14 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
+            <table class="table table-bordered table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th style="width: 60px">No</th>
+                        <th style="width: 50px">No</th>
                         <th>Nama Jenis Properti</th>
                         <th>Deskripsi</th>
-                        <th>Status</th>
-                        <th style="width: 210px">Aksi</th>
+                        <th style="width: 95px">Status</th>
+                        <th style="width: 165px">Aksi</th>
                     </tr>
                 </thead>
 
@@ -68,28 +68,25 @@
                                 @endif
                             </td>
 
-                            <td>
-                                <div class="d-flex gap-2">
-                                    <a href="{{ route('jenis-properti.edit', $properti->id) }}"
-                                       class="btn btn-warning btn-sm">
-                                        <i class="bi bi-pencil-square"></i>
-                                        Ubah
-                                    </a>
+                            <td class="text-nowrap">
+                                <a href="{{ route('jenis-properti.edit', $properti->id) }}"
+                                   class="btn btn-warning btn-sm text-dark text-nowrap">
+                                    <i class="bi bi-pencil-square"></i> Ubah
+                                </a>
 
-                                    @if ($properti->is_active)
-                                        <form method="POST"
-                                              action="{{ route('jenis-properti.destroy', $properti->id) }}"
-                                              onsubmit="return confirm('Nonaktifkan jenis properti ini?')">
-                                            @csrf
-                                            @method('DELETE')
+                                @if ($properti->is_active)
+                                    <form method="POST"
+                                          action="{{ route('jenis-properti.destroy', $properti->id) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Nonaktifkan jenis properti ini?')">
+                                        @csrf
+                                        @method('DELETE')
 
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                                <i class="bi bi-slash-circle"></i>
-                                                Nonaktifkan
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
+                                        <button type="submit" class="btn btn-danger btn-sm text-nowrap">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -107,9 +104,11 @@
             </table>
         </div>
 
-        <div class="mt-3">
-            {{ $jenisProperti->links('pagination::bootstrap-5') }}
-        </div>
+        @if ($jenisProperti->hasPages())
+            <div class="mt-3">
+                {{ $jenisProperti->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection
